@@ -1,0 +1,17 @@
+{
+  "name": "revisa.com",
+  "short_name": "revisa.com",
+  "description": "Seu aplicativo de revisão e estudos",
+  "start_url": "/revisa.com/",
+  "scope": "/revisa.com/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/revisa.com/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
