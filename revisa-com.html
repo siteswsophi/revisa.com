@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>revisa.com — Organização de Estudos e Revisão Espaçada</title>
+  <style>
+    :root {
+      --bg-page: #fdf4f7;
+      --bg-card: #ffffff;
+      --bg-soft: #faf0f4;
+      --bg-hover: #f7e6ed;
+      --pink-50: #fdf2f6;
+      --pink-100: #fbe4ed;
+      --pink-200: #f6c9da;
+      --pink-300: #eea3bf;
+      --pink-400: #e0769f;
+      --pink-500: #c95280;
+      --pink-600: #a83c66;
+      --pink-700: #872c50;
+      --text-main: #2d1e24;
+      --text-secondary: #684f59;
+      --text-muted: #967c87;
+      --border-light: #f0dce4;
+      --border-medium: #e3c3d0;
+      --shadow-sm: 0 2px 10px rgba(168, 60, 102, 0.05);
+      --shadow-md: 0 6px 24px rgba(168, 60, 102, 0.08);
+      --shadow-lg: 0 12px 36px rgba(168, 60, 102, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --status-danger-bg: #fde8ec;
+      --status-danger-text: #a32642;
+      --status-danger-bar: #d94a68;
+      --status-warn-bg: #fdf0e6;
+      --status-warn-text: #9c5221;
+      --status-warn-bar: #df8244;
+      --status-good-bg: #eef5f0;
+      --status-good-text: #2c6644;
+      --status-good-bar: #469467;
+      --status-high-bg: #f3eaf8;
+      --status-high-text: #653385;
+      --status-high-bar: #8b4eb3;
+      --transition: all 0.22s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-light);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 24px;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--pink-600);
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-soft);
+      color: var(--pink-600);
+    }
+
+    .nav-btn.active {
+      background: var(--pink-100);
+      color: var(--pink-700);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      background: var(--pink-500);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-light);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 6px;
+      margin-bottom: 2px;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 36px 44px;
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .page-desc {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      max-width: 720px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--pink-500);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-600);
+    }
+
+    .btn-secondary {
+      background: var(--pink-100);
+      color: var(--pink-700);
+    }
+
+    .btn-secondary:hover {
+      background: var(--pink-200);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border-medium);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-soft);
+      color: var(--pink-600);
+      border-color: var(--pink-300);
+    }
+
+    .btn-danger {
+      background: var(--status-danger-bg);
+      color: var(--status-danger-text);
+    }
+
+    .btn-danger:hover {
+      background: #fbd3db;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #ffffff;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--pink-400);
+      box-shadow: 0 0 0 3px rgba(224, 118, 159, 0.16);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    /* Live Preview Box in Form */
+    .calc-preview {
+      background: var(--pink-50);
+      border: 1px solid var(--pink-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .calc-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calc-stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .calc-stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--pink-700);
+    }
+
+    /* Status & Mastery Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .level-attention {
+      background: var(--status-danger-bg);
+      color: var(--status-danger-text);
+    }
+
+    .level-developing {
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+    }
+
+    .level-good {
+      background: var(--status-good-bg);
+      color: var(--status-good-text);
+    }
+
+    .level-high {
+      background: var(--status-high-bg);
+      color: var(--status-high-text);
+    }
+
+    /* Mastery Progress Bar */
+    .mastery-bar-wrap {
+      margin: 12px 0;
+    }
+
+    .mastery-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+
+    .mastery-track {
+      width: 100%;
+      height: 8px;
+      background: var(--pink-100);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mastery-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Routine & Content Cards */
+    .routine-section {
+      margin-bottom: 32px;
+    }
+
+    .routine-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .routine-section-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .count-pill {
+      background: var(--pink-100);
+      color: var(--pink-700);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .review-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .review-card.overdue {
+      border-left: 4px solid var(--status-danger-bar);
+    }
+
+    .review-card.today {
+      border-left: 4px solid var(--pink-500);
+    }
+
+    .review-card.upcoming {
+      border-left: 4px solid var(--pink-200);
+    }
+
+    .subject-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--pink-500);
+    }
+
+    .topic-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      background: var(--bg-soft);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+    }
+
+    .meta-val {
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .recommendation-box {
+      background: var(--pink-50);
+      border: 1px solid var(--pink-100);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    .recommendation-box strong {
+      display: block;
+      color: var(--pink-700);
+      margin-bottom: 4px;
+    }
+
+    .recommendation-box ul {
+      padding-left: 18px;
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* Statistics & Charts */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-number {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--pink-600);
+      line-height: 1.2;
+      margin: 6px 0 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 240px;
+      position: relative;
+      margin-top: 12px;
+    }
+
+    canvas.chart-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Calendar Styles */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .calendar-month-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: capitalize;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .cal-day:hover {
+      border-color: var(--pink-400);
+      background: var(--pink-50);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.selected {
+      border: 2px solid var(--pink-600);
+      background: var(--pink-100);
+    }
+
+    .cal-day.is-today {
+      background: var(--pink-50);
+      font-weight: 700;
+    }
+
+    .cal-day-num {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .cal-dot.overdue { background: var(--status-danger-bar); }
+    .cal-dot.today { background: var(--pink-500); }
+    .cal-dot.future { background: var(--pink-300); }
+
+    .calendar-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 30, 36, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .close-btn {
+      background: var(--bg-soft);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .close-btn:hover {
+      background: var(--pink-200);
+      color: var(--pink-700);
+    }
+
+    /* History Timeline */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      max-width: 440px;
+      margin: 0 auto 14px;
+      font-size: 0.94rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--pink-700);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Info Blocks */
+    .info-highlight {
+      background: linear-gradient(135deg, #ffffff 0%, #fdf2f6 100%);
+      border: 1px solid var(--pink-200);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .step-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .step-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--pink-500);
+      text-transform: uppercase;
+    }
+
+    .step-days {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 4px 0;
+    }
+
+    .step-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .calendar-layout { grid-template-columns: 1fr; }
+      .step-list { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 18px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        width: auto;
+        flex: 1 1 auto;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      .sidebar-footer {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .main-content {
+        padding: 22px 18px;
+      }
+      .grid-2, .grid-3, .grid-4, .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-title">revisa.com</div>
+          <div class="brand-subtitle">Revisão espaçada adaptativa</div>
+        </div>
+        <nav aria-label="Navegação principal">
+          <ul class="nav-list">
+            <li><button class="nav-btn active" data-page="inicio">Início</button></li>
+            <li>
+              <button class="nav-btn" data-page="rotina">
+                <span>Minha rotina</span>
+                <span class="nav-badge" id="nav-due-badge" style="display:none;">0</span>
+              </button>
+            </li>
+            <li><button class="nav-btn" data-page="calendario">Calendário</button></li>
+            <li><button class="nav-btn" data-page="conteudos">Meus conteúdos</button></li>
+            <li><button class="nav-btn" data-page="progresso">Meu progresso</button></li>
+            <li><button class="nav-btn" data-page="metodos">Métodos de revisão</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title">Backup e dados</div>
+        <button class="btn btn-outline btn-sm" id="btn-export">Exportar dados</button>
+        <button class="btn btn-outline btn-sm" id="btn-import-trigger">Importar dados</button>
+        <input type="file" id="input-import-file" accept=".json" style="display:none;" />
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- 1. PÁGINA INICIAL -->
+      <section id="page-inicio" class="page-section active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Como funciona a revisão?</h1>
+            <p class="page-desc">Entenda a ciência por trás da revisão espaçada e como o revisa.com adapta seu cronograma com base no seu desempenho real.</p>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('conteudos')">Cadastrar primeiro conteúdo</button>
+        </div>
+
+        <div class="info-highlight">
+          <h2 class="card-title">O que é revisão espaçada?</h2>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            A revisão espaçada é uma estratégia de aprendizagem que distribui as sessões de estudo ao longo do tempo, em vez de concentrar tudo em um único dia. Em vez de reler um assunto repetidas vezes logo após a aula, você revisa o conteúdo exatamente no momento em que o cérebro está prestes a esquecê-lo.
+          </p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 24px;">
+          <div class="card">
+            <h3 class="card-title">Por que revisar em intervalos?</h3>
+            <p class="card-subtitle">Combate direto à curva do esquecimento.</p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Quando estudamos um conteúdo apenas uma vez, grande parte das informações se perde nos primeiros dias. Cada revisão feita no intervalo certo fortalece as conexões da memória e aumenta o tempo que você consegue reter o assunto.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Como calculamos os intervalos</h3>
+            <p class="card-subtitle">Base progressiva com ajuste inteligente.</p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              O sistema parte de uma sequência clássica de consolidação (1, 3, 7, 14 e 30 dias), mas recalcula automaticamente cada passo conforme o seu histórico de acertos, erros e evolução ao longo das revisões.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Como o desempenho influencia</h3>
+            <p class="card-subtitle">Mais atenção onde há mais dificuldade.</p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Se o seu aproveitamento for baixo, o aplicativo antecipa a revisão para corrigir lacunas rapidamente. Se o domínio for alto e consistente, o intervalo é ampliado para otimizar seu tempo de estudo.
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <h3 class="card-title">Estrutura base dos intervalos</h3>
+          <p class="card-subtitle">Ponto de partida antes das adaptações individuais pelo seu desempenho.</p>
+          <div class="step-list">
+            <div class="step-box">
+              <div class="step-num">1ª Revisão</div>
+              <div class="step-days">1 dia</div>
+              <div class="step-note">Após o estudo inicial</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">2ª Revisão</div>
+              <div class="step-days">3 dias</div>
+              <div class="step-note">Consolidação inicial</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">3ª Revisão</div>
+              <div class="step-days">7 dias</div>
+              <div class="step-note">Retenção semanal</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">4ª Revisão</div>
+              <div class="step-days">14 dias</div>
+              <div class="step-note">Memória de médio prazo</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">5ª Revisão</div>
+              <div class="step-days">30 dias</div>
+              <div class="step-note">Consolidação duradoura</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <h2 class="card-title" style="margin-bottom:2px;">Qual é a melhor revisão para mim?</h2>
+              <p class="card-subtitle" style="margin-bottom:0;">Recomendação personalizada com base nos conteúdos que você já registrou.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('metodos')">Ver guia completo de métodos</button>
+          </div>
+          <div id="inicio-personalized-methods"></div>
+        </div>
+      </section>
+
+      <!-- 2. MINHA ROTINA -->
+      <section id="page-rotina" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Minha rotina</h1>
+            <p class="page-desc">Acompanhe suas revisões pendentes, prioridades do dia e recomendações personalizadas de estudo.</p>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('conteudos')">Novo conteúdo</button>
+        </div>
+
+        <div class="routine-section">
+          <div class="routine-section-header">
+            <h2 class="routine-section-title">Revisões atrasadas</h2>
+            <span class="count-pill" id="count-overdue">0</span>
+          </div>
+          <div class="grid-2" id="list-overdue"></div>
+        </div>
+
+        <div class="routine-section">
+          <div class="routine-section-header">
+            <h2 class="routine-section-title">Revisões de hoje</h2>
+            <span class="count-pill" id="count-today">0</span>
+          </div>
+          <div class="grid-2" id="list-today"></div>
+        </div>
+
+        <div class="routine-section">
+          <div class="routine-section-header">
+            <h2 class="routine-section-title">Revisões dos próximos sete dias</h2>
+            <span class="count-pill" id="count-upcoming">0</span>
+          </div>
+          <div class="grid-2" id="list-upcoming"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="routine-section">
+            <div class="routine-section-header">
+              <h2 class="routine-section-title">Conteúdos que precisam de mais atenção</h2>
+              <span class="count-pill" id="count-attention">0</span>
+            </div>
+            <div id="list-attention" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <div class="routine-section">
+            <div class="routine-section-header">
+              <h2 class="routine-section-title">Conteúdos com bom domínio</h2>
+              <span class="count-pill" id="count-mastered">0</span>
+            </div>
+            <div id="list-mastered" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CALENDÁRIO -->
+      <section id="page-calendario" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Calendário de revisões</h1>
+            <p class="page-desc">Visualize todas as revisões programadas ao longo do mês e clique em qualquer data para ver os detalhes.</p>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card">
+            <div class="calendar-header">
+              <button class="btn btn-outline btn-sm" id="cal-prev-month">Mês anterior</button>
+              <div class="calendar-month-title" id="cal-month-label">Mês Ano</div>
+              <button class="btn btn-outline btn-sm" id="cal-next-month">Próximo mês</button>
+            </div>
+            <div class="calendar-weekdays">
+              <div>Dom</div>
+              <div>Seg</div>
+              <div>Ter</div>
+              <div>Qua</div>
+              <div>Qui</div>
+              <div>Sex</div>
+              <div>Sáb</div>
+            </div>
+            <div class="calendar-grid" id="cal-grid"></div>
+            <div class="calendar-legend">
+              <div class="legend-item"><span class="cal-dot overdue"></span> Revisão atrasada</div>
+              <div class="legend-item"><span class="cal-dot today"></span> Revisão de hoje</div>
+              <div class="legend-item"><span class="cal-dot future"></span> Revisão futura</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" id="cal-selected-date-title">Revisões da data selecionada</h2>
+            <p class="card-subtitle" id="cal-selected-date-sub">Selecione um dia no calendário para visualizar os conteúdos.</p>
+            <div id="cal-day-details" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MEUS CONTEÚDOS -->
+      <section id="page-conteudos" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Meus conteúdos</h1>
+            <p class="page-desc">Cadastre os assuntos estudados, acompanhe o indicador de domínio e gerencie seu plano de revisões.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 28px;" id="form-card">
+          <h2 class="card-title" id="topic-form-title">Cadastrar novo conteúdo</h2>
+          <p class="card-subtitle">Registre seu estudo inicial e o resultado das questões para calcular a primeira revisão.</p>
+
+          <form id="topic-form">
+            <input type="hidden" id="edit-topic-id" value="" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="input-subject">Matéria</label>
+                <input type="text" id="input-subject" placeholder="Ex.: Biologia, História, Matemática" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-title">Nome do conteúdo</label>
+                <input type="text" id="input-title" placeholder="Ex.: Citologia, Era Vargas, Funções" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-date">Data em que estudei</label>
+                <input type="date" id="input-date" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-total">Quantidade de questões realizadas</label>
+                <input type="number" id="input-total" min="0" value="0" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-correct">Quantidade de questões acertadas</label>
+                <input type="number" id="input-correct" min="0" value="0" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-wrong">Quantidade de questões erradas (automático ou ajustável)</label>
+                <input type="number" id="input-wrong" min="0" value="0" required />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="input-notes">Observações sobre minhas dificuldades</label>
+                <textarea id="input-notes" placeholder="Anote os conceitos em que teve dúvida, erros recorrentes ou pontos que exigem atenção..."></textarea>
+              </div>
+            </div>
+
+            <div class="calc-preview" id="form-live-preview">
+              <div class="calc-stat">
+                <span class="calc-stat-label">Total de questões</span>
+                <span class="calc-stat-value" id="prev-total">0</span>
+              </div>
+              <div class="calc-stat">
+                <span class="calc-stat-label">Aproveitamento</span>
+                <span class="calc-stat-value" id="prev-acc">0%</span>
+              </div>
+              <div class="calc-stat">
+                <span class="calc-stat-label">Taxa de erros</span>
+                <span class="calc-stat-value" id="prev-err">0%</span>
+              </div>
+              <div class="calc-stat">
+                <span class="calc-stat-label">Classificação inicial</span>
+                <span class="calc-stat-value" id="prev-class">Aguardando dados</span>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:18px;">
+              <button type="submit" class="btn btn-primary" id="btn-save-topic">Salvar conteúdo</button>
+              <button type="button" class="btn btn-outline" id="btn-cancel-edit" style="display:none;">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="filter-search" placeholder="Buscar por matéria ou conteúdo..." />
+          <select id="filter-subject">
+            <option value="">Todas as matérias</option>
+          </select>
+          <select id="filter-level">
+            <option value="">Todos os níveis de domínio</option>
+            <option value="attention">Precisa de atenção (abaixo de 60%)</option>
+            <option value="developing">Em desenvolvimento (60% a 79%)</option>
+            <option value="good">Bom domínio (80% a 89%)</option>
+            <option value="high">Domínio elevado (90% ou mais)</option>
+          </select>
+        </div>
+
+        <div class="grid-2" id="topics-list"></div>
+      </section>
+
+      <!-- 5. MEU PROGRESSO -->
+      <section id="page-progresso" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Meu progresso</h1>
+            <p class="page-desc">Acompanhe sua evolução geral, taxa de acertos e o histórico individual de cada conteúdo.</p>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 24px;">
+          <div class="stat-card">
+            <div class="stat-label">Conteúdos cadastrados</div>
+            <div class="stat-number" id="stat-total-topics">0</div>
+            <div class="stat-hint">Assuntos ativos no plano</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revisões realizadas</div>
+            <div class="stat-number" id="stat-completed-reviews">0</div>
+            <div class="stat-hint">Sessões concluídas com registro</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revisões pendentes</div>
+            <div class="stat-number" id="stat-pending-reviews">0</div>
+            <div class="stat-hint">Agendadas ou em atraso</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Média geral de aproveitamento</div>
+            <div class="stat-number" id="stat-avg-accuracy">0%</div>
+            <div class="stat-hint">Considerando histórico de questões</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 24px;">
+          <div class="card">
+            <h3 class="card-title">Evolução do aproveitamento nas revisões</h3>
+            <p class="card-subtitle">Percentual de acertos ao longo das últimas sessões registradas.</p>
+            <div class="chart-container">
+              <canvas id="chart-evolution" class="chart-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Desempenho médio por matéria</h3>
+            <p class="card-subtitle">Comparativo de domínio consolidado entre suas disciplinas.</p>
+            <div class="chart-container">
+              <canvas id="chart-subjects" class="chart-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Conteúdos com melhor desempenho</h3>
+            <p class="card-subtitle">Assuntos com maior índice de domínio consolidado.</p>
+            <div id="progress-best-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Conteúdos com maior dificuldade</h3>
+            <p class="card-subtitle">Assuntos que demandam reforço prioritário.</p>
+            <div id="progress-worst-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. MÉTODOS DE REVISÃO -->
+      <section id="page-metodos" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Métodos de revisão</h1>
+            <p class="page-desc">Conheça as seis estratégias utilizadas pelo revisa.com e veja quais conteúdos atuais se beneficiam de cada uma.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <h2 class="card-title">Recomendações direcionadas para seus conteúdos</h2>
+          <p class="card-subtitle">Com base no seu histórico de acertos, consistência e observações de dificuldade.</p>
+          <div id="methods-dynamic-recommendations" class="grid-2"></div>
+        </div>
+
+        <div class="grid-2" id="methods-catalog"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: REALIZAR REVISÃO -->
+  <div class="modal-backdrop" id="modal-review">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="subject-tag" id="rev-modal-subject">Matéria</div>
+          <h2 class="modal-title" id="rev-modal-title">Realizar revisão</h2>
+        </div>
+        <button class="close-btn" onclick="closeModal('modal-review')">X</button>
+      </div>
+
+      <div id="rev-modal-guide" class="recommendation-box" style="margin-bottom: 18px;"></div>
+
+      <form id="review-form">
+        <input type="hidden" id="rev-topic-id" />
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:var(--text-main);">
+              <input type="checkbox" id="rev-completed-check" required style="width:18px; height:18px; accent-color:var(--pink-500);" />
+              Confirmo que realizei esta revisão e estou registrando meu desempenho real.
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="rev-date">Data da revisão</label>
+            <input type="date" id="rev-date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="rev-total">Quantidade de questões realizadas</label>
+            <input type="number" id="rev-total" min="1" value="5" required />
+          </div>
+
+          <div class="form-group">
+            <label for="rev-correct">Quantidade de questões acertadas</label>
+            <input type="number" id="rev-correct" min="0" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="rev-wrong">Quantidade de questões erradas</label>
+            <input type="number" id="rev-wrong" min="0" value="0" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="rev-notes">Quais dificuldades ainda tenho neste conteúdo?</label>
+            <textarea id="rev-notes" placeholder="Descreva os pontos que ainda geram dúvida ou o que melhorou nesta sessão..."></textarea>
+          </div>
+        </div>
+
+        <div class="calc-preview" style="margin-top: 14px;">
+          <div class="calc-stat">
+            <span class="calc-stat-label">Aproveitamento desta sessão</span>
+            <span class="calc-stat-value" id="rev-prev-acc">0%</span>
+          </div>
+          <div class="calc-stat">
+            <span class="calc-stat-label">Novo domínio estimado</span>
+            <span class="calc-stat-value" id="rev-prev-mastery">0%</span>
+          </div>
+          <div class="calc-stat">
+            <span class="calc-stat-label">Próximo intervalo estimado</span>
+            <span class="calc-stat-value" id="rev-prev-interval">1 dia</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-review')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Concluir e recalcular revisão</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PÁGINA INDIVIDUAL DO CONTEÚDO -->
+  <div class="modal-backdrop" id="modal-detail">
+    <div class="modal-box" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <div class="subject-tag" id="det-subject">Matéria</div>
+          <h2 class="modal-title" id="det-title">Nome do conteúdo</h2>
+        </div>
+        <button class="close-btn" onclick="closeModal('modal-detail')">X</button>
+      </div>
+
+      <div id="det-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. ESTADO GLOBAL E PERSISTÊNCIA (LOCALSTORAGE)
+       ========================================================================== */
+    const STORAGE_KEY = 'revisa_com_data_v1';
+    let appState = {
+      topics: []
+    };
+
+    let calendarCursor = new Date();
+    let selectedCalendarDateStr = getTodayStr();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.topics)) {
+            appState.topics = parsed.topics;
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao ler LocalStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar no LocalStorage:', e);
+      }
+    }
+
+    /* ==========================================================================
+       2. UTILITÁRIOS DE DATA
+       ========================================================================== */
+    function getTodayStr() {
+      const now = new Date();
+      return formatDateISO(now);
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateLocal(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(isoStr, days) {
+      const dt = parseDateLocal(isoStr);
+      dt.setDate(dt.getDate() + days);
+      return formatDateISO(dt);
+    }
+
+    function diffDays(fromIso, toIso) {
+      const d1 = parseDateLocal(fromIso);
+      const d2 = parseDateLocal(toIso);
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((d2 - d1) / msPerDay);
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '-';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function describeDaysDelta(nextDateIso) {
+      const today = getTodayStr();
+      const delta = diffDays(today, nextDateIso);
+      if (delta < 0) {
+        const abs = Math.abs(delta);
+        return abs === 1 ? 'Atrasada há 1 dia' : `Atrasada há ${abs} dias`;
+      }
+      if (delta === 0) return 'Hoje';
+      if (delta === 1) return 'Falta 1 dia (amanhã)';
+      return `Faltam ${delta} dias`;
+    }
+
+    /* ==========================================================================
+       3. MOTOR DE CÁLCULO DE DOMÍNIO, INTERVALO ADAPTATIVO E MÉTODOS
+       ========================================================================== */
+    const BASE_INTERVALS = [1, 3, 7, 14, 30];
+
+    const STUDY_METHODS = [
+      {
+        id: 'revisao_ativa',
+        name: 'Revisão ativa',
+        summary: 'Tentar recuperar as informações da memória sem consultar o material.',
+        whenToUse: 'Indicada em todas as etapas, especialmente para verificar o que você realmente lembra antes de reler qualquer anotação.'
+      },
+      {
+        id: 'flashcards',
+        name: 'Flashcards',
+        summary: 'Utilizar perguntas e respostas curtas para testar a memória de forma rápida.',
+        whenToUse: 'Ideal para conteúdos em desenvolvimento (60% a 79%) que exigem memorização de conceitos, fórmulas, datas ou definições.'
+      },
+      {
+        id: 'questoes',
+        name: 'Questões',
+        summary: 'Resolver exercícios práticos sobre o conteúdo estudado.',
+        whenToUse: 'Essencial para diagnosticar falhas reais, treinar aplicação do conteúdo e consolidar assuntos acima de 70%.'
+      },
+      {
+        id: 'caderno',
+        name: 'Revisão pelo caderno',
+        summary: 'Reler anotações de maneira direcionada e identificar pontos importantes.',
+        whenToUse: 'Indicada quando o aproveitamento está abaixo de 60% ou há lacunas conceituais que impedem resolver exercícios.'
+      },
+      {
+        id: 'resumo_ativo',
+        name: 'Resumo ativo',
+        summary: 'Reconstruir as principais informações do conteúdo em uma folha em branco sem consultar o material.',
+        whenToUse: 'Excelente após revisar lacunas (abaixo de 70%) para organizar o raciocínio com suas próprias palavras.'
+      },
+      {
+        id: 'mapa_mental',
+        name: 'Mapa mental',
+        summary: 'Organizar visualmente conceitos centrais, ramificações e suas relações.',
+        whenToUse: 'Muito útil quando suas observações indicam confusão entre tópicos ou dificuldade em conectar causas e consequências.'
+      }
+    ];
+
+    /**
+     * Calcula o índice de domínio consolidado (0 a 100) considerando histórico,
+     * tendência de evolução e consistência (não apenas a última nota).
+     */
+    function calculateMasteryMetrics(history) {
+      if (!history || history.length === 0) {
+        return {
+          score: 0,
+          lastAccuracy: 0,
+          averageAccuracy: 0,
+          levelKey: 'attention',
+          levelLabel: 'Precisa de atenção',
+          barColor: 'var(--status-danger-bar)',
+          consistencyNote: 'Sem histórico registrado'
+        };
+      }
+
+      const accuracies = history.map(h => h.accuracy);
+      const lastAccuracy = accuracies[accuracies.length - 1];
+      const averageAccuracy = Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length);
+
+      // Média ponderada exponencial dando mais peso às sessões recentes, mas preservando o histórico
+      let weightedSum = 0;
+      let weightTotal = 0;
+      accuracies.forEach((acc, idx) => {
+        const weight = Math.pow(1.45, idx);
+        weightedSum += acc * weight;
+        weightTotal += weight;
+      });
+      let score = weightedSum / weightTotal;
+
+      // Penalidade de consistência: se teve nota muito baixa recente ou alta variação,
+      // impede que um único 95% após notas baixas marque domínio completo imediatamente.
+      if (accuracies.length === 1) {
+        // Primeira sessão tem teto suave para exigir comprovação em revisão
+        if (score > 88) score = 86;
+      } else {
+        const prevAccuracies = accuracies.slice(0, -1);
+        const prevAvg = prevAccuracies.reduce((a, b) => a + b, 0) / prevAccuracies.length;
+
+        if (lastAccuracy >= 90 && prevAvg < 65) {
+          // Evolução forte, mas histórico anterior era crítico: segura no máximo em "Bom domínio"
+          score = Math.min(score, 84);
+        }
+
+        // Desvio/instabilidade
+        const minAcc = Math.min(...accuracies);
+        const maxAcc = Math.max(...accuracies);
+        if (maxAcc - minAcc >= 35 && accuracies.length < 4) {
+          score -= 4;
+        }
+      }
+
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      let levelKey = 'attention';
+      let levelLabel = 'Precisa de atenção';
+      let barColor = 'var(--status-danger-bar)';
+
+      if (score >= 90) {
+        levelKey = 'high';
+        levelLabel = 'Domínio elevado';
+        barColor = 'var(--status-high-bar)';
+      } else if (score >= 80) {
+        levelKey = 'good';
+        levelLabel = 'Bom domínio';
+        barColor = 'var(--status-good-bar)';
+      } else if (score >= 60) {
+        levelKey = 'developing';
+        levelLabel = 'Em desenvolvimento';
+        barColor = 'var(--status-warn-bar)';
+      }
+
+      return {
+        score,
+        lastAccuracy,
+        averageAccuracy,
+        levelKey,
+        levelLabel,
+        barColor
+      };
+    }
+
+    /**
+     * Calcula o próximo intervalo adaptativo e explica o motivo de forma clara.
+     */
+    function calculateAdaptiveSchedule(history, baseDateIso) {
+      const reviewCount = Math.max(0, history.length - 1); // 0 = estudo inicial feito, aguardando 1ª revisão
+      const mastery = calculateMasteryMetrics(history);
+      const lastEntry = history[history.length - 1];
+      const lastAcc = lastEntry.accuracy;
+
+      const stepIndex = Math.min(reviewCount, BASE_INTERVALS.length - 1);
+      const baseDays = reviewCount < BASE_INTERVALS.length
+        ? BASE_INTERVALS[stepIndex]
+        : Math.round(BASE_INTERVALS[BASE_INTERVALS.length - 1] * Math.pow(1.4, reviewCount - BASE_INTERVALS.length + 1));
+
+      let finalDays = baseDays;
+      let reason = '';
+
+      if (lastAcc < 60) {
+        finalDays = 1;
+        reason = `Como o último aproveitamento foi de ${lastAcc}% (abaixo de 60%), o sistema antecipou a revisão para 1 dia para corrigir as dificuldades antes que o conteúdo seja esquecido.`;
+      } else if (lastAcc >= 60 && lastAcc <= 79) {
+        if (mastery.score < 65) {
+          finalDays = Math.max(2, Math.round(baseDays * 0.7));
+          reason = `Aproveitamento intermediário (${lastAcc}%), mas o histórico pede cautela (domínio em ${mastery.score}%). Intervalo ajustado para ${finalDays} dias.`;
+        } else {
+          finalDays = Math.max(2, Math.round(baseDays * 0.85));
+          reason = `Desempenho em desenvolvimento (${lastAcc}%). Mantido um intervalo intermediário de ${finalDays} dias para fortalecer a retenção.`;
+        }
+      } else if (lastAcc >= 80 && lastAcc <= 89) {
+        finalDays = baseDays;
+        reason = `Bom aproveitamento (${lastAcc}%) com domínio consolidado de ${mastery.score}%. Seguindo a progressão padrão de ${finalDays} dias.`;
+      } else {
+        // 90% ou mais
+        if (mastery.score >= 90) {
+          finalDays = Math.round(baseDays * 1.35);
+          reason = `Aproveitamento elevado (${lastAcc}%) e histórico consistente (${mastery.score}% de domínio). Intervalo ampliado para ${finalDays} dias.`;
+        } else {
+          finalDays = Math.round(baseDays * 1.1);
+          reason = `Excelente resultado recente (${lastAcc}%), mas o sistema considera seu histórico anterior (${mastery.score}% de domínio) e amplia gradualmente para ${finalDays} dias.`;
+        }
+      }
+
+      const nextReviewDate = addDays(baseDateIso, finalDays);
+
+      return {
+        nextIntervalDays: finalDays,
+        nextReviewDate,
+        reason,
+        reviewNumber: reviewCount + 1
+      };
+    }
+
+    /**
+     * Gera recomendações personalizadas de COMO revisar com base no desempenho,
+     * histórico e observações escritas pelo estudante.
+     */
+    function generateMethodRecommendations(topic) {
+      const mastery = calculateMasteryMetrics(topic.history);
+      const lastEntry = topic.history[topic.history.length - 1];
+      const lastAcc = lastEntry.accuracy;
+      const notes = (topic.notes || '').toLowerCase();
+
+      const steps = [];
+      let primaryMethod = 'Revisão ativa';
+      let intervalCategory = 'Intervalo intermediário';
+
+      if (lastAcc < 60 || mastery.score < 60) {
+        intervalCategory = 'Intervalo curto (reforço imediato)';
+        primaryMethod = 'Revisão pelo caderno + Resumo ativo';
+        steps.push('Revisar as anotações do conteúdo focando nos pontos que geraram erros.');
+        steps.push('Fazer um resumo ativo sem consultar o caderno para reconstruir a base teórica.');
+        steps.push('Resolver uma nova sequência de questões básicas e intermediárias.');
+      } else if (lastAcc < 80 || mastery.score < 80) {
+        intervalCategory = 'Intervalo intermediário';
+        primaryMethod = 'Flashcards + Questões direcionadas';
+        steps.push('Utilizar flashcards para fixar conceitos, termos e fórmulas que ainda geram dúvida.');
+        steps.push('Praticar revisão ativa tentando explicar o conteúdo em voz alta ou por escrito.');
+        steps.push('Resolver questões específicas dos subtemas em que houve erro.');
+      } else if (lastAcc < 90 || mastery.score < 90) {
+        intervalCategory = 'Intervalo progressivo padrão';
+        primaryMethod = 'Revisão ativa + Questões';
+        steps.push('Iniciar com recuperação ativa dos tópicos principais sem olhar o material.');
+        steps.push('Resolver uma bateria de questões para confirmar a segurança no assunto.');
+      } else {
+        intervalCategory = 'Intervalo ampliado';
+        primaryMethod = 'Recuperação ativa rápida';
+        steps.push('Fazer uma revisão rápida por recuperação ativa dos pontos-chave.');
+        steps.push('Resolver algumas questões de verificação para manter a retenção ativa.');
+      }
+
+      // Adaptação sensível às observações registradas pelo aluno
+      if (notes.includes('fórmula') || notes.includes('formula') || notes.includes('decorar') || notes.includes('conceito') || notes.includes('nome')) {
+        steps.push('Criar flashcards específicos para memorizar os termos ou fórmulas citados nas suas observações.');
+      }
+      if (notes.includes('confund') || notes.includes('relação') || notes.includes('diferença') || notes.includes('mistur') || notes.includes('estrutura')) {
+        steps.push('Construir um mapa mental comparando os conceitos que você relatou confundir.');
+      }
+      if (notes.includes('interpreta') || notes.includes('conta') || notes.includes('cálculo') || notes.includes('calculo') || notes.includes('exercício')) {
+        steps.push('Priorizar a resolução comentada de questões semelhantes às que apresentaram dificuldade.');
+      }
+
+      return {
+        primaryMethod,
+        intervalCategory,
+        steps
+      };
+    }
+
+    /* ==========================================================================
+       4. CRUD DE CONTEÚDOS E REGISTRO DE REVISÕES
+       ========================================================================== */
+    function createTopicFromForm(data) {
+      const total = Number(data.total);
+      const correct = Number(data.correct);
+      const wrong = Number(data.wrong);
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      const initialHistory = [
+        {
+          date: data.studyDate,
+          type: 'Estudo inicial',
+          total,
+          correct,
+          wrong,
+          accuracy,
+          notes: data.notes
+        }
+      ];
+
+      const schedule = calculateAdaptiveSchedule(initialHistory, data.studyDate);
+
+      return {
+        id: 'topic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        subject: data.subject.trim(),
+        title: data.title.trim(),
+        studyDate: data.studyDate,
+        notes: data.notes.trim(),
+        history: initialHistory,
+        nextReviewDate: schedule.nextReviewDate,
+        nextIntervalDays: schedule.nextIntervalDays,
+        scheduleReason: schedule.reason
+      };
+    }
+
+    function updateTopicMetadata(topicId, data) {
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      const total = Number(data.total);
+      const correct = Number(data.correct);
+      const wrong = Number(data.wrong);
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      topic.subject = data.subject.trim();
+      topic.title = data.title.trim();
+      topic.studyDate = data.studyDate;
+      topic.notes = data.notes.trim();
+
+      if (topic.history.length > 0) {
+        topic.history[0] = {
+          ...topic.history[0],
+          date: data.studyDate,
+          total,
+          correct,
+          wrong,
+          accuracy,
+          notes: data.notes.trim()
+        };
+      }
+
+      const lastEntryDate = topic.history[topic.history.length - 1].date;
+      const schedule = calculateAdaptiveSchedule(topic.history, lastEntryDate);
+      topic.nextReviewDate = schedule.nextReviewDate;
+      topic.nextIntervalDays = schedule.nextIntervalDays;
+      topic.scheduleReason = schedule.reason;
+    }
+
+    function registerCompletedReview(topicId, reviewData) {
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      const total = Number(reviewData.total);
+      const correct = Number(reviewData.correct);
+      const wrong = Number(reviewData.wrong);
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const reviewNum = topic.history.length;
+
+      topic.history.push({
+        date: reviewData.date,
+        type: `${reviewNum}ª Revisão`,
+        total,
+        correct,
+        wrong,
+        accuracy,
+        notes: reviewData.notes.trim()
+      });
+
+      if (reviewData.notes.trim()) {
+        topic.notes = reviewData.notes.trim();
+      }
+
+      const schedule = calculateAdaptiveSchedule(topic.history, reviewData.date);
+      topic.nextReviewDate = schedule.nextReviewDate;
+      topic.nextIntervalDays = schedule.nextIntervalDays;
+      topic.scheduleReason = schedule.reason;
+    }
+
+    function deleteTopic(topicId) {
+      if (!confirm('Deseja realmente excluir este conteúdo e todo o seu histórico de revisões?')) return;
+      appState.topics = appState.topics.filter(t => t.id !== topicId);
+      saveState();
+      refreshAllViews();
+      showToast('Conteúdo excluído com sucesso.');
+    }
+
+    /* ==========================================================================
+       5. NAVEGAÇÃO ENTRE PÁGINAS E MODAIS
+       ========================================================================== */
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetSec = document.getElementById('page-' + pageId);
+      const targetBtn = document.querySelector(`.nav-btn[data-page="${pageId}"]`);
+
+      if (targetSec) targetSec.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      refreshAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        navigateTo(btn.getAttribute('data-page'));
+      });
+    });
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.remove('open');
+        }
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    /* ==========================================================================
+       6. FORMULÁRIO DE CADASTRO / EDIÇÃO DE CONTEÚDO
+       ========================================================================== */
+    const inputTotal = document.getElementById('input-total');
+    const inputCorrect = document.getElementById('input-correct');
+    const inputWrong = document.getElementById('input-wrong');
+
+    function syncTopicFormNumbers(source) {
+      let total = Math.max(0, parseInt(inputTotal.value || '0', 10));
+      let correct = Math.max(0, parseInt(inputCorrect.value || '0', 10));
+      let wrong = Math.max(0, parseInt(inputWrong.value || '0', 10));
+
+      if (source === 'total' || source === 'correct') {
+        if (correct > total) {
+          correct = total;
+          inputCorrect.value = correct;
+        }
+        wrong = total - correct;
+        inputWrong.value = wrong;
+      } else if (source === 'wrong') {
+        if (wrong > total) {
+          total = wrong;
+          inputTotal.value = total;
+        }
+        correct = total - wrong;
+        inputCorrect.value = correct;
+      }
+
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const err = total > 0 ? Math.round((wrong / total) * 100) : 0;
+
+      document.getElementById('prev-total').textContent = total;
+      document.getElementById('prev-acc').textContent = acc + '%';
+      document.getElementById('prev-err').textContent = err + '%';
+
+      let label = 'Aguardando questões';
+      if (total > 0) {
+        if (acc < 60) label = 'Precisa de atenção';
+        else if (acc < 80) label = 'Em desenvolvimento';
+        else if (acc < 90) label = 'Bom domínio';
+        else label = 'Domínio elevado';
+      }
+      document.getElementById('prev-class').textContent = label;
+    }
+
+    inputTotal.addEventListener('input', () => syncTopicFormNumbers('total'));
+    inputCorrect.addEventListener('input', () => syncTopicFormNumbers('correct'));
+    inputWrong.addEventListener('input', () => syncTopicFormNumbers('wrong'));
+
+    document.getElementById('topic-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('edit-topic-id').value;
+      const total = parseInt(inputTotal.value || '0', 10);
+      const correct = parseInt(inputCorrect.value || '0', 10);
+      const wrong = parseInt(inputWrong.value || '0', 10);
+
+      if (correct + wrong !== total) {
+        showToast('A soma de acertos e erros deve ser igual ao total de questões.');
+        return;
+      }
+
+      const formData = {
+        subject: document.getElementById('input-subject').value,
+        title: document.getElementById('input-title').value,
+        studyDate: document.getElementById('input-date').value,
+        total,
+        correct,
+        wrong,
+        notes: document.getElementById('input-notes').value
+      };
+
+      if (editId) {
+        updateTopicMetadata(editId, formData);
+        showToast('Conteúdo atualizado e cronograma recalculado.');
+      } else {
+        const newTopic = createTopicFromForm(formData);
+        appState.topics.push(newTopic);
+        showToast('Conteúdo cadastrado e primeira revisão agendada.');
+      }
+
+      saveState();
+      resetTopicForm();
+      refreshAllViews();
+    });
+
+    function startEditTopic(topicId) {
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      navigateTo('conteudos');
+      document.getElementById('edit-topic-id').value = topic.id;
+      document.getElementById('topic-form-title').textContent = 'Editar conteúdo cadastrado';
+      document.getElementById('btn-save-topic').textContent = 'Atualizar conteúdo';
+      document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+
+      document.getElementById('input-subject').value = topic.subject;
+      document.getElementById('input-title').value = topic.title;
+      document.getElementById('input-date').value = topic.studyDate;
+
+      const first = topic.history[0] || { total: 0, correct: 0, wrong: 0 };
+      inputTotal.value = first.total;
+      inputCorrect.value = first.correct;
+      inputWrong.value = first.wrong;
+      document.getElementById('input-notes').value = topic.notes || '';
+
+      syncTopicFormNumbers('total');
+      document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetTopicForm() {
+      document.getElementById('topic-form').reset();
+      document.getElementById('edit-topic-id').value = '';
+      document.getElementById('topic-form-title').textContent = 'Cadastrar novo conteúdo';
+      document.getElementById('btn-save-topic').textContent = 'Salvar conteúdo';
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+      document.getElementById('input-date').value = getTodayStr();
+      inputTotal.value = 0;
+      inputCorrect.value = 0;
+      inputWrong.value = 0;
+      syncTopicFormNumbers('total');
+    }
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetTopicForm);
+
+    /* ==========================================================================
+       7. MODAL DE REALIZAR REVISÃO
+       ========================================================================== */
+    const revTotalInput = document.getElementById('rev-total');
+    const revCorrectInput = document.getElementById('rev-correct');
+    const revWrongInput = document.getElementById('rev-wrong');
+
+    function openReviewModal(topicId) {
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      const rec = generateMethodRecommendations(topic);
+      document.getElementById('rev-topic-id').value = topic.id;
+      document.getElementById('rev-modal-subject').textContent = topic.subject;
+      document.getElementById('rev-modal-title').textContent = `Revisão: ${topic.title}`;
+      document.getElementById('rev-completed-check').checked = false;
+      document.getElementById('rev-date').value = getTodayStr();
+      revTotalInput.value = 10;
+      revCorrectInput.value = 7;
+      revWrongInput.value = 3;
+      document.getElementById('rev-notes').value = topic.notes || '';
+
+      document.getElementById('rev-modal-guide').innerHTML = `
+        <strong>Método recomendado para esta sessão: ${escapeHtml(rec.primaryMethod)}</strong>
+        <ul>
+          ${rec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+        </ul>
+      `;
+
+      updateReviewPreview();
+      openModal('modal-review');
+    }
+
+    function syncReviewNumbers(source) {
+      let total = Math.max(1, parseInt(revTotalInput.value || '1', 10));
+      let correct = Math.max(0, parseInt(revCorrectInput.value || '0', 10));
+      let wrong = Math.max(0, parseInt(revWrongInput.value || '0', 10));
+
+      if (source === 'total' || source === 'correct') {
+        if (correct > total) {
+          correct = total;
+          revCorrectInput.value = correct;
+        }
+        wrong = total - correct;
+        revWrongInput.value = wrong;
+      } else if (source === 'wrong') {
+        if (wrong > total) {
+          total = wrong;
+          revTotalInput.value = total;
+        }
+        correct = total - wrong;
+        revCorrectInput.value = correct;
+      }
+      updateReviewPreview();
+    }
+
+    function updateReviewPreview() {
+      const topicId = document.getElementById('rev-topic-id').value;
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      const total = Math.max(1, parseInt(revTotalInput.value || '1', 10));
+      const correct = Math.max(0, parseInt(revCorrectInput.value || '0', 10));
+      const wrong = Math.max(0, parseInt(revWrongInput.value || '0', 10));
+      const acc = Math.round((correct / total) * 100);
+      const revDate = document.getElementById('rev-date').value || getTodayStr();
+
+      const simulatedHistory = [
+        ...topic.history,
+        { date: revDate, type: 'Simulação', total, correct, wrong, accuracy: acc }
+      ];
+
+      const simMastery = calculateMasteryMetrics(simulatedHistory);
+      const simSchedule = calculateAdaptiveSchedule(simulatedHistory, revDate);
+
+      document.getElementById('rev-prev-acc').textContent = acc + '%';
+      document.getElementById('rev-prev-mastery').textContent = `${simMastery.score}% (${simMastery.levelLabel})`;
+      document.getElementById('rev-prev-interval').textContent =
+        simSchedule.nextIntervalDays === 1 ? '1 dia' : `${simSchedule.nextIntervalDays} dias`;
+    }
+
+    revTotalInput.addEventListener('input', () => syncReviewNumbers('total'));
+    revCorrectInput.addEventListener('input', () => syncReviewNumbers('correct'));
+    revWrongInput.addEventListener('input', () => syncReviewNumbers('wrong'));
+    document.getElementById('rev-date').addEventListener('change', updateReviewPreview);
+
+    document.getElementById('review-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!document.getElementById('rev-completed-check').checked) {
+        showToast('Confirme a realização da revisão antes de salvar.');
+        return;
+      }
+
+      const topicId = document.getElementById('rev-topic-id').value;
+      const total = parseInt(revTotalInput.value || '0', 10);
+      const correct = parseInt(revCorrectInput.value || '0', 10);
+      const wrong = parseInt(revWrongInput.value || '0', 10);
+
+      if (correct + wrong !== total || total <= 0) {
+        showToast('Verifique a quantidade de questões realizadas, acertadas e erradas.');
+        return;
+      }
+
+      registerCompletedReview(topicId, {
+        date: document.getElementById('rev-date').value,
+        total,
+        correct,
+        wrong,
+        notes: document.getElementById('rev-notes').value
+      });
+
+      saveState();
+      closeModal('modal-review');
+      refreshAllViews();
+      showToast('Revisão concluída! Próxima data recalculada automaticamente.');
+    });
+
+    /* ==========================================================================
+       8. PÁGINA INDIVIDUAL DO CONTEÚDO (MODAL DETALHADO)
+       ========================================================================== */
+    function openTopicDetail(topicId) {
+      const topic = appState.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      const mastery = calculateMasteryMetrics(topic.history);
+      const rec = generateMethodRecommendations(topic);
+      const reviewsDone = Math.max(0, topic.history.length - 1);
+
+      document.getElementById('det-subject').textContent = topic.subject;
+      document.getElementById('det-title').textContent = topic.title;
+
+      const historyRows = topic.history.map((h, idx) => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(h.type)}</strong> — <span style="color:var(--text-muted);">${formatDateBR(h.date)}</span>
+            ${h.notes ? `<div style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">Obs.: ${escapeHtml(h.notes)}</div>` : ''}
+          </div>
+          <div style="text-align:right;">
+            <span class="badge ${getAccuracyClass(h.accuracy)}">${h.accuracy}% de acertos</span>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${h.correct}/${h.total} questões</div>
+          </div>
+        </div>
+      `).reverse().join('');
+
+      document.getElementById('det-body').innerHTML = `
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="meta-list">
+            <span class="meta-label">Nível atual de domínio</span>
+            <span class="badge level-${mastery.levelKey}" style="align-self:flex-start;">${mastery.levelLabel} (${mastery.score}%)</span>
+          </div>
+          <div class="meta-list">
+            <span class="meta-label">Revisões concluídas</span>
+            <span class="meta-val" style="text-align:left; font-size:1.1rem;">${reviewsDone}</span>
+          </div>
+          <div class="meta-list">
+            <span class="meta-label">Próxima revisão programada</span>
+            <span class="meta-val" style="text-align:left;">${formatDateBR(topic.nextReviewDate)} (${describeDaysDelta(topic.nextReviewDate)})</span>
+          </div>
+        </div>
+
+        <div class="mastery-bar-wrap" style="margin-bottom:20px;">
+          <div class="mastery-bar-header">
+            <span>Indicador consolidado de domínio (histórico + consistência)</span>
+            <strong>${mastery.score}%</strong>
+          </div>
+          <div class="mastery-track">
+            <div class="mastery-fill" style="width:${mastery.score}%; background:${mastery.barColor};"></div>
+          </div>
+        </div>
+
+        <div class="meta-list" style="margin-bottom:18px;">
+          <div class="meta-row">
+            <span class="meta-label">Motivo do intervalo atual (${topic.nextIntervalDays} ${topic.nextIntervalDays === 1 ? 'dia' : 'dias'}):</span>
+          </div>
+          <div style="color:var(--text-secondary); font-size:0.86rem;">${escapeHtml(topic.scheduleReason)}</div>
+        </div>
+
+        <div class="recommendation-box" style="margin-bottom:18px;">
+          <strong>Recomendações de estudo (${escapeHtml(rec.primaryMethod)})</strong>
+          <ul>
+            ${rec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ul>
+          ${topic.notes ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--pink-200); color:var(--text-secondary);"><strong>Dificuldades identificadas:</strong> ${escapeHtml(topic.notes)}</div>` : ''}
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <h3 class="card-title" style="font-size:1rem;">Gráfico de evolução do conteúdo</h3>
+          <div style="height:170px; width:100%;">
+            <canvas id="det-topic-chart" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="card-title" style="font-size:1rem;">Histórico de resultados</h3>
+          <div class="history-list">${historyRows}</div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+          <button class="btn btn-outline" onclick="closeModal('modal-detail'); startEditTopic('${topic.id}')">Editar conteúdo</button>
+          <button class="btn btn-primary" onclick="closeModal('modal-detail'); openReviewModal('${topic.id}')">Realizar revisão agora</button>
+        </div>
+      `;
+
+      openModal('modal-detail');
+      setTimeout(() => {
+        drawLineChart('det-topic-chart', topic.history.map(h => ({
+          label: formatDateBR(h.date).slice(0, 5),
+          value: h.accuracy
+        })));
+      }, 40);
+    }
+
+    /* ==========================================================================
+       9. RENDERIZAÇÃO DAS SEÇÕES
+       ========================================================================== */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getAccuracyClass(acc) {
+      if (acc < 60) return 'level-attention';
+      if (acc < 80) return 'level-developing';
+      if (acc < 90) return 'level-good';
+      return 'level-high';
+    }
+
+    function renderReviewCard(topic, variant) {
+      const mastery = calculateMasteryMetrics(topic.history);
+      const rec = generateMethodRecommendations(topic);
+      const lastEntry = topic.history[topic.history.length - 1];
+
+      return `
+        <article class="review-card ${variant}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
+              </div>
+              <span class="badge level-${mastery.levelKey}">${mastery.levelLabel}</span>
+            </div>
+
+            <div class="mastery-bar-wrap">
+              <div class="mastery-bar-header">
+                <span>Domínio consolidado</span>
+                <strong>${mastery.score}%</strong>
+              </div>
+              <div class="mastery-track">
+                <div class="mastery-fill" style="width:${mastery.score}%; background:${mastery.barColor};"></div>
+              </div>
+            </div>
+
+            <div class="meta-list">
+              <div class="meta-row">
+                <span class="meta-label">Data programada:</span>
+                <span class="meta-val">${formatDateBR(topic.nextReviewDate)} (${describeDaysDelta(topic.nextReviewDate)})</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Último aproveitamento:</span>
+                <span class="meta-val">${lastEntry.accuracy}% (${lastEntry.correct}/${lastEntry.total} questões)</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Intervalo atual:</span>
+                <span class="meta-val">${topic.nextIntervalDays} ${topic.nextIntervalDays === 1 ? 'dia' : 'dias'}</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px; padding-top:6px; border-top:1px solid var(--border-light);">
+                <strong>Por que este intervalo:</strong> ${escapeHtml(topic.scheduleReason)}
+              </div>
+            </div>
+
+            <div class="recommendation-box" style="margin-top:12px;">
+              <strong>Como revisar (${escapeHtml(rec.primaryMethod)}):</strong>
+              <ul>
+                ${rec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="openReviewModal('${topic.id}')">Realizar revisão</button>
+            <button class="btn btn-outline btn-sm" onclick="openTopicDetail('${topic.id}')">Detalhes e histórico</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRotinaPage() {
+      const today = getTodayStr();
+      const overdue = [];
+      const dueToday = [];
+      const upcoming = [];
+
+      appState.topics.forEach(t => {
+        const delta = diffDays(today, t.nextReviewDate);
+        if (delta < 0) overdue.push(t);
+        else if (delta === 0) dueToday.push(t);
+        else if (delta <= 7) upcoming.push(t);
+      });
+
+      overdue.sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate));
+      upcoming.sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate));
+
+      // Badge no menu
+      const totalUrgent = overdue.length + dueToday.length;
+      const badgeEl = document.getElementById('nav-due-badge');
+      if (totalUrgent > 0) {
+        badgeEl.style.display = 'inline-block';
+        badgeEl.textContent = totalUrgent;
+      } else {
+        badgeEl.style.display = 'none';
+      }
+
+      document.getElementById('count-overdue').textContent = overdue.length;
+      document.getElementById('count-today').textContent = dueToday.length;
+      document.getElementById('count-upcoming').textContent = upcoming.length;
+
+      document.getElementById('list-overdue').innerHTML = overdue.length
+        ? overdue.map(t => renderReviewCard(t, 'overdue')).join('')
+        : '<div class="empty-state" style="grid-column:1/-1;"><p>Nenhuma revisão atrasada no momento.</p></div>';
+
+      document.getElementById('list-today').innerHTML = dueToday.length
+        ? dueToday.map(t => renderReviewCard(t, 'today')).join('')
+        : '<div class="empty-state" style="grid-column:1/-1;"><p>Nenhuma revisão agendada para hoje. Aproveite para cadastrar novos conteúdos ou adiantar revisões futuras.</p></div>';
+
+      document.getElementById('list-upcoming').innerHTML = upcoming.length
+        ? upcoming.map(t => renderReviewCard(t, 'upcoming')).join('')
+        : '<div class="empty-state" style="grid-column:1/-1;"><p>Nenhuma revisão prevista nos próximos sete dias.</p></div>';
+
+      // Conteúdos que precisam de atenção vs Bom domínio
+      const attentionList = [];
+      const masteredList = [];
+
+      appState.topics.forEach(t => {
+        const m = calculateMasteryMetrics(t.history);
+        if (m.score < 60) attentionList.push({ topic: t, mastery: m });
+        else if (m.score >= 80) masteredList.push({ topic: t, mastery: m });
+      });
+
+      document.getElementById('count-attention').textContent = attentionList.length;
+      document.getElementById('count-mastered').textContent = masteredList.length;
+
+      document.getElementById('list-attention').innerHTML = attentionList.length
+        ? attentionList.map(({ topic, mastery }) => `
+            <div class="card" style="padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                  <div style="font-weight:700;">${escapeHtml(topic.title)}</div>
+                </div>
+                <span class="badge level-attention">${mastery.score}%</span>
+              </div>
+              <div style="font-size:0.83rem; color:var(--text-secondary); margin-top:6px;">
+                Próxima revisão: ${formatDateBR(topic.nextReviewDate)} (${describeDaysDelta(topic.nextReviewDate)})
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="openReviewModal('${topic.id}')">Revisar agora</button>
+                <button class="btn btn-outline btn-sm" onclick="openTopicDetail('${topic.id}')">Ver detalhes</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="empty-state"><p>Nenhum conteúdo na faixa crítica abaixo de 60%.</p></div>';
+
+      document.getElementById('list-mastered').innerHTML = masteredList.length
+        ? masteredList.map(({ topic, mastery }) => `
+            <div class="card" style="padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                  <div style="font-weight:700;">${escapeHtml(topic.title)}</div>
+                </div>
+                <span class="badge level-${mastery.levelKey}">${mastery.levelLabel} (${mastery.score}%)</span>
+              </div>
+              <div style="font-size:0.83rem; color:var(--text-secondary); margin-top:6px;">
+                Próxima revisão: ${formatDateBR(topic.nextReviewDate)} (${describeDaysDelta(topic.nextReviewDate)})
+              </div>
+              <div style="margin-top:10px;">
+                <button class="btn btn-outline btn-sm" onclick="openTopicDetail('${topic.id}')">Ver histórico</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="empty-state"><p>Continue registrando suas revisões para consolidar conteúdos acima de 80%.</p></div>';
+    }
+
+    function renderConteudosPage() {
+      const searchVal = (document.getElementById('filter-search').value || '').toLowerCase();
+      const subjectFilter = document.getElementById('filter-subject').value;
+      const levelFilter = document.getElementById('filter-level').value;
+
+      // Atualizar select de matérias
+      const subjectSelect = document.getElementById('filter-subject');
+      const uniqueSubjects = [...new Set(appState.topics.map(t => t.subject))].sort();
+      const currentSubj = subjectSelect.value;
+      subjectSelect.innerHTML = '<option value="">Todas as matérias</option>' +
+        uniqueSubjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      subjectSelect.value = uniqueSubjects.includes(currentSubj) ? currentSubj : '';
+
+      const filtered = appState.topics.filter(t => {
+        const mastery = calculateMasteryMetrics(t.history);
+        const matchesSearch = t.title.toLowerCase().includes(searchVal) || t.subject.toLowerCase().includes(searchVal);
+        const matchesSubj = !subjectFilter || t.subject === subjectFilter;
+        const matchesLevel = !levelFilter || mastery.levelKey === levelFilter;
+        return matchesSearch && matchesSubj && matchesLevel;
+      });
+
+      const container = document.getElementById('topics-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <p>${appState.topics.length === 0
+              ? 'Você ainda não cadastrou nenhum conteúdo. Utilize o formulário acima para registrar seu primeiro estudo.'
+              : 'Nenhum conteúdo encontrado com os filtros aplicados.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(topic => {
+        const mastery = calculateMasteryMetrics(topic.history);
+        const last = topic.history[topic.history.length - 1];
+        const reviewsCount = Math.max(0, topic.history.length - 1);
+
+        return `
+          <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                  <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
+                </div>
+                <span class="badge level-${mastery.levelKey}">${mastery.levelLabel}</span>
+              </div>
+
+              <div class="mastery-bar-wrap">
+                <div class="mastery-bar-header">
+                  <span>Indicador de domínio</span>
+                  <strong>${mastery.score}%</strong>
+                </div>
+                <div class="mastery-track">
+                  <div class="mastery-fill" style="width:${mastery.score}%; background:${mastery.barColor};"></div>
+                </div>
+              </div>
+
+              <div class="meta-list">
+                <div class="meta-row">
+                  <span class="meta-label">Estudado em:</span>
+                  <span class="meta-val">${formatDateBR(topic.studyDate)}</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Último desempenho:</span>
+                  <span class="meta-val">${last.accuracy}% (${last.correct} acertos / ${last.wrong} erros)</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Revisões realizadas:</span>
+                  <span class="meta-val">${reviewsCount}</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Próxima revisão:</span>
+                  <span class="meta-val">${formatDateBR(topic.nextReviewDate)} (${describeDaysDelta(topic.nextReviewDate)})</span>
+                </div>
+              </div>
+
+              ${topic.notes ? `<p style="font-size:0.84rem; color:var(--text-secondary); margin-top:10px;"><strong>Observações:</strong> ${escapeHtml(topic.notes)}</p>` : ''}
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="openReviewModal('${topic.id}')">Realizar revisão</button>
+              <button class="btn btn-secondary btn-sm" onclick="openTopicDetail('${topic.id}')">Abrir conteúdo</button>
+              <button class="btn btn-outline btn-sm" onclick="startEditTopic('${topic.id}')">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTopic('${topic.id}')">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filter-search').addEventListener('input', renderConteudosPage);
+    document.getElementById('filter-subject').addEventListener('change', renderConteudosPage);
+    document.getElementById('filter-level').addEventListener('change', renderConteudosPage);
+
+    /* ==========================================================================
+       10. CALENDÁRIO MENSAL INTERATIVO
+       ========================================================================== */
+    function renderCalendarPage() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const todayStr = getTodayStr();
+
+      const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-label').textContent = monthFormatter.format(new Date(year, month, 1));
+
+      const firstDayWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Mapear revisões por data ISO
+      const mapByDate = {};
+      appState.topics.forEach(t => {
+        if (!mapByDate[t.nextReviewDate]) mapByDate[t.nextReviewDate] = [];
+        mapByDate[t.nextReviewDate].push(t);
+      });
+
+      const grid = document.getElementById('cal-grid');
+      let cellsHtml = '';
+
+      for (let i = 0; i < firstDayWeek; i++) {
+        cellsHtml += '<div class="cal-day empty"></div>';
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const items = mapByDate[iso] || [];
+        const isToday = iso === todayStr;
+        const isSelected = iso === selectedCalendarDateStr;
+
+        const dotsHtml = items.map(() => {
+          const delta = diffDays(todayStr, iso);
+          const statusCls = delta < 0 ? 'overdue' : (delta === 0 ? 'today' : 'future');
+          return `<span class="cal-dot ${statusCls}"></span>`;
+        }).join('');
+
+        cellsHtml += `
+          <div class="cal-day ${isToday ? 'is-today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalendarDate('${iso}')">
+            <span class="cal-day-num">${day}</span>
+            <div class="cal-dots">${dotsHtml}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+      renderCalendarDayDetails(selectedCalendarDateStr);
+    }
+
+    function selectCalendarDate(iso) {
+      selectedCalendarDateStr = iso;
+      renderCalendarPage();
+    }
+
+    function renderCalendarDayDetails(iso) {
+      const titleEl = document.getElementById('cal-selected-date-title');
+      const subEl = document.getElementById('cal-selected-date-sub');
+      const listEl = document.getElementById('cal-day-details');
+
+      titleEl.textContent = `Revisões em ${formatDateBR(iso)}`;
+      const items = appState.topics.filter(t => t.nextReviewDate === iso);
+
+      if (items.length === 0) {
+        subEl.textContent = 'Nenhuma revisão programada para esta data.';
+        listEl.innerHTML = '<div class="empty-state"><p>Sem revisões agendadas neste dia.</p></div>';
+        return;
+      }
+
+      subEl.textContent = `${items.length} ${items.length === 1 ? 'conteúdo agendado' : 'conteúdos agendados'} para esta data.`;
+      listEl.innerHTML = items.map(topic => {
+        const mastery = calculateMasteryMetrics(topic.history);
+        const rec = generateMethodRecommendations(topic);
+        return `
+          <div class="card" style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                <div style="font-weight:700; font-size:1rem;">${escapeHtml(topic.title)}</div>
+              </div>
+              <span class="badge level-${mastery.levelKey}">${mastery.levelLabel}</span>
+            </div>
+            <div style="font-size:0.83rem; color:var(--text-secondary); margin:8px 0;">
+              <strong>Método sugerido:</strong> ${escapeHtml(rec.primaryMethod)}
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="btn btn-primary btn-sm" onclick="openReviewModal('${topic.id}')">Registrar revisão</button>
+              <button class="btn btn-outline btn-sm" onclick="openTopicDetail('${topic.id}')">Detalhes</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('cal-prev-month').addEventListener('click', () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
+      renderCalendarPage();
+    });
+
+    document.getElementById('cal-next-month').addEventListener('click', () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+      renderCalendarPage();
+    });
+
+    /* ==========================================================================
+       11. MEU PROGRESSO E GRÁFICOS EM CANVAS PURO
+       ========================================================================== */
+    function renderProgressoPage() {
+      const topics = appState.topics;
+      const totalTopics = topics.length;
+      let completedReviews = 0;
+      let allSessions = [];
+
+      topics.forEach(t => {
+        completedReviews += Math.max(0, t.history.length - 1);
+        t.history.forEach(h => {
+          allSessions.push({
+            date: h.date,
+            accuracy: h.accuracy,
+            topicTitle: t.title,
+            subject: t.subject
+          });
+        });
+      });
+
+      const pendingReviews = totalTopics; // Cada conteúdo ativo possui uma próxima revisão programada
+      const avgAccuracy = allSessions.length > 0
+        ? Math.round(allSessions.reduce((sum, s) => sum + s.accuracy, 0) / allSessions.length)
+        : 0;
+
+      document.getElementById('stat-total-topics').textContent = totalTopics;
+      document.getElementById('stat-completed-reviews').textContent = completedReviews;
+      document.getElementById('stat-pending-reviews').textContent = pendingReviews;
+      document.getElementById('stat-avg-accuracy').textContent = avgAccuracy + '%';
+
+      // Melhores e piores conteúdos
+      const ranked = topics.map(t => ({
+        topic: t,
+        mastery: calculateMasteryMetrics(t.history)
+      })).sort((a, b) => b.mastery.score - a.mastery.score);
+
+      const best = ranked.slice(0, 4);
+      const worst = [...ranked].reverse().slice(0, 4);
+
+      document.getElementById('progress-best-list').innerHTML = best.length
+        ? best.map(({ topic, mastery }) => `
+            <div class="history-item" style="cursor:pointer;" onclick="openTopicDetail('${topic.id}')">
+              <div>
+                <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                <strong>${escapeHtml(topic.title)}</strong>
+              </div>
+              <span class="badge level-${mastery.levelKey}">${mastery.score}% (${mastery.levelLabel})</span>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted); font-size:0.9rem;">Cadastre conteúdos para visualizar este ranking.</p>';
+
+      document.getElementById('progress-worst-list').innerHTML = worst.length
+        ? worst.map(({ topic, mastery }) => `
+            <div class="history-item" style="cursor:pointer;" onclick="openTopicDetail('${topic.id}')">
+              <div>
+                <div class="subject-tag">${escapeHtml(topic.subject)}</div>
+                <strong>${escapeHtml(topic.title)}</strong>
+              </div>
+              <span class="badge level-${mastery.levelKey}">${mastery.score}% (${mastery.levelLabel})</span>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted); font-size:0.9rem;">Cadastre conteúdos para visualizar este ranking.</p>';
+
+      // Gráfico 1: Evolução temporal
+      allSessions.sort((a, b) => a.date.localeCompare(b.date));
+      const recentSessions = allSessions.slice(-12).map(s => ({
+        label: formatDateBR(s.date).slice(0, 5),
+        value: s.accuracy
+      }));
+      drawLineChart('chart-evolution', recentSessions);
+
+      // Gráfico 2: Desempenho médio por matéria
+      const subjectMap = {};
+      topics.forEach(t => {
+        const m = calculateMasteryMetrics(t.history);
+        if (!subjectMap[t.subject]) subjectMap[t.subject] = [];
+        subjectMap[t.subject].push(m.score);
+      });
+
+      const subjectBars = Object.keys(subjectMap).map(subj => ({
+        label: subj,
+        value: Math.round(subjectMap[subj].reduce((a, b) => a + b, 0) / subjectMap[subj].length)
+      }));
+      drawBarChart('chart-subjects', subjectBars);
+    }
+
+    function drawLineChart(canvasId, points) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width) * dpr;
+      canvas.height = Math.max(160, rect.height) * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width || 300;
+      const h = rect.height || 200;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!points || points.length === 0) {
+        ctx.fillStyle = '#967c87';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Registre estudos ou revisões para visualizar o gráfico.', w / 2, h / 2);
+        return;
+      }
+
+      const padLeft = 40;
+      const padRight = 20;
+      const padTop = 20;
+      const padBottom = 32;
+      const chartW = w - padLeft - padRight;
+      const chartH = h - padTop - padBottom;
+
+      // Linhas de grade horizontais (0, 50, 100)
+      ctx.strokeStyle = '#f0dce4';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#967c87';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+
+      [0, 50, 100].forEach(val => {
+        const y = padTop + chartH - (val / 100) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val + '%', padLeft - 6, y + 4);
+      });
+
+      const stepX = points.length > 1 ? chartW / (points.length - 1) : chartW / 2;
+
+      // Área suave abaixo da linha
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = points.length > 1 ? padLeft + i * stepX : padLeft + chartW / 2;
+        const y = padTop + chartH - (pt.value / 100) * chartH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      if (points.length > 1) {
+        ctx.lineTo(padLeft + (points.length - 1) * stepX, padTop + chartH);
+        ctx.lineTo(padLeft, padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(201, 82, 128, 0.12)';
+        ctx.fill();
+      }
+
+      // Linha principal
+      ctx.beginPath();
+      ctx.strokeStyle = '#c95280';
+      ctx.lineWidth = 2.5;
+      points.forEach((pt, i) => {
+        const x = points.length > 1 ? padLeft + i * stepX : padLeft + chartW / 2;
+        const y = padTop + chartH - (pt.value / 100) * chartH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Pontos e rótulos
+      ctx.textAlign = 'center';
+      points.forEach((pt, i) => {
+        const x = points.length > 1 ? padLeft + i * stepX : padLeft + chartW / 2;
+        const y = padTop + chartH - (pt.value / 100) * chartH;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#a83c66';
+        ctx.stroke();
+
+        ctx.fillStyle = '#2d1e24';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(pt.value + '%', x, y - 9);
+
+        ctx.fillStyle = '#967c87';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(pt.label, x, h - 10);
+      });
+    }
+
+    function drawBarChart(canvasId, items) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width) * dpr;
+      canvas.height = Math.max(160, rect.height) * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width || 300;
+      const h = rect.height || 200;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!items || items.length === 0) {
+        ctx.fillStyle = '#967c87';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Cadastre matérias para visualizar o comparativo.', w / 2, h / 2);
+        return;
+      }
+
+      const padLeft = 40;
+      const padRight = 20;
+      const padTop = 22;
+      const padBottom = 34;
+      const chartW = w - padLeft - padRight;
+      const chartH = h - padTop - padBottom;
+
+      ctx.strokeStyle = '#f0dce4';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#967c87';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+
+      [0, 50, 100].forEach(val => {
+        const y = padTop + chartH - (val / 100) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val + '%', padLeft - 6, y + 4);
+      });
+
+      const slotW = chartW / items.length;
+      const barW = Math.min(48, slotW * 0.55);
+
+      items.forEach((item, idx) => {
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const barH = (item.value / 100) * chartH;
+        const y = padTop + chartH - barH;
+
+        ctx.fillStyle = item.value >= 80 ? '#c95280' : (item.value >= 60 ? '#e0769f' : '#eea3bf');
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]) : ctx.rect(x, y, barW, barH);
+        ctx.fill();
+
+        ctx.fillStyle = '#2d1e24';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.value + '%', x + barW / 2, y - 6);
+
+        ctx.fillStyle = '#684f59';
+        ctx.font = '11px sans-serif';
+        const shortLabel = item.label.length > 12 ? item.label.slice(0, 11) + '...' : item.label;
+        ctx.fillText(shortLabel, x + barW / 2, h - 10);
+      });
+    }
+
+    /* ==========================================================================
+       12. PÁGINA DE MÉTODOS E RECOMENDAÇÕES PERSONALIZADAS
+       ========================================================================== */
+    function renderMetodosAndInicio() {
+      // Catálogo completo de métodos
+      const catalogEl = document.getElementById('methods-catalog');
+      catalogEl.innerHTML = STUDY_METHODS.map((m, idx) => `
+        <div class="card">
+          <div class="subject-tag">Método ${idx + 1}</div>
+          <h3 class="card-title">${escapeHtml(m.name)}</h3>
+          <p style="font-size:0.92rem; color:var(--text-main); margin-bottom:10px;">${escapeHtml(m.summary)}</p>
+          <div class="meta-list">
+            <span style="font-size:0.84rem; color:var(--text-secondary);"><strong>Quando utilizar:</strong> ${escapeHtml(m.whenToUse)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Recomendações baseadas nos conteúdos do usuário
+      const dynamicEl = document.getElementById('methods-dynamic-recommendations');
+      const inicioEl = document.getElementById('inicio-personalized-methods');
+
+      if (appState.topics.length === 0) {
+        const emptyHtml = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <p>Ainda não há conteúdos cadastrados. Assim que você registrar uma matéria e o resultado de suas questões, o sistema recomendará exatamente qual método usar para cada assunto.</p>
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('conteudos')">Cadastrar conteúdo agora</button>
+          </div>
+        `;
+        dynamicEl.innerHTML = emptyHtml;
+        inicioEl.innerHTML = emptyHtml;
+        return;
+      }
+
+      const cardsHtml = appState.topics.map(t => {
+        const mastery = calculateMasteryMetrics(t.history);
+        const rec = generateMethodRecommendations(t);
+        return `
+          <div class="card" style="padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+              <div>
+                <div class="subject-tag">${escapeHtml(t.subject)}</div>
+                <strong style="font-size:1.05rem;">${escapeHtml(t.title)}</strong>
+              </div>
+              <span class="badge level-${mastery.levelKey}">${mastery.levelLabel} (${mastery.score}%)</span>
+            </div>
+            <div class="recommendation-box">
+              <strong>Método indicado: ${escapeHtml(rec.primaryMethod)}</strong>
+              <ul>
+                ${rec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+              </ul>
+            </div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-outline btn-sm" onclick="openTopicDetail('${t.id}')">Ver análise completa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dynamicEl.innerHTML = cardsHtml;
+      inicioEl.innerHTML = `<div class="grid-2">${cardsHtml}</div>`;
+    }
+
+    /* ==========================================================================
+       13. EXPORTAÇÃO E IMPORTAÇÃO DE BACKUP (JSON)
+       ========================================================================== */
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const payload = {
+        app: 'revisa.com',
+        exportedAt: new Date().toISOString(),
+        topics: appState.topics
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `revisa-com-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo de backup exportado.');
+    });
+
+    document.getElementById('btn-import-trigger').addEventListener('click', () => {
+      document.getElementById('input-import-file').click();
+    });
+
+    document.getElementById('input-import-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.topics)) {
+            throw new Error('Formato inválido');
+          }
+          appState.topics = parsed.topics;
+          saveState();
+          refreshAllViews();
+          showToast('Dados importados com sucesso.');
+        } catch (err) {
+          showToast('Não foi possível importar o arquivo. Verifique se é um backup válido do revisa.com.');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    /* ==========================================================================
+       14. EFEITO SUTIL DE PARTÍCULAS DE NEVE NO FUNDO
+       ========================================================================== */
+    function initSubtleSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+
+      const particleCount = Math.min(42, Math.floor(width / 32));
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 1.2,
+        speedY: Math.random() * 0.45 + 0.2,
+        drift: Math.random() * 0.4 - 0.2,
+        opacity: Math.random() * 0.45 + 0.25
+      }));
+
+      window.addEventListener('resize', () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y += p.speedY;
+          p.x += p.drift;
+
+          if (p.y > height) {
+            p.y = -5;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width) p.x = 0;
+          if (p.x < 0) p.x = width;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(232, 165, 192, ${p.opacity})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* ==========================================================================
+       15. INICIALIZAÇÃO INTEGRADA
+       ========================================================================== */
+    function refreshAllViews() {
+      renderRotinaPage();
+      renderConteudosPage();
+      renderCalendarPage();
+      renderProgressoPage();
+      renderMetodosAndInicio();
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('page-progresso').classList.contains('active')) {
+        renderProgressoPage();
+      }
+    });
+
+    loadState();
+    resetTopicForm();
+    refreshAllViews();
+    initSubtleSnow();
+  </script>
+</body>
+</html>
